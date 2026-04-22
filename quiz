@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EMT Section 3: 200 Question Mastery (Randomized)</title>
+    <style>
+      :root {
+        --primary: #ef4444;
+        --secondary: #3b82f6;
+        --bg: #0f172a;
+        --card-bg: #1e293b;
+        --text: #f8fafc;
+        --text-dim: #94a3b8;
+        --success: #10b981;
+        --danger: #f43f5e;
+      }
+      * {
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+      }
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .app-container {
+        max-width: 900px;
+        width: 100%;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: var(--card-bg);
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid #334155;
+      }
+      .stat-val {
+        font-size: 1.5rem;
+        font-weight: 800;
+        display: block;
+      }
+      .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .progress-container {
+        height: 8px;
+        background: #334155;
+        border-radius: 4px;
+        margin-bottom: 30px;
+        overflow: hidden;
+      }
+      #progress-bar {
+        height: 100%;
+        background: var(--secondary);
+        width: 0%;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .quiz-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid #334155;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        position: relative;
+      }
+      .category-pill {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 99px;
+        background: #334155;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--secondary);
+      }
+      .scenario {
+        background: #0f172a;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid var(--secondary);
+        margin-bottom: 20px;
+        line-height: 1.6;
+        font-style: italic;
+        color: #cbd5e1;
+      }
+      .question {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 25px;
+        line-height: 1.4;
+      }
+
+      .options {
+        display: grid;
+        gap: 12px;
+      }
+      .option {
+        background: transparent;
+        border: 2px solid #334155;
+        padding: 16px 20px;
+        border-radius: 10px;
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+        font-size: 1rem;
+        line-height: 1.4;
+        width: 100%;
+      }
+      .option:hover:not(:disabled) {
+        border-color: var(--secondary);
+        background: #1e293b;
+      }
+      .option:disabled {
+        cursor: default;
+      }
+      .option.correct {
+        border-color: var(--success);
+        background: #064e3b;
+        color: white;
+      }
+      .option.wrong {
+        border-color: var(--danger);
+        background: #4c0519;
+        color: white;
+      }
+
+      .feedback {
+        margin-top: 25px;
+        padding: 20px;
+        border-radius: 10px;
+        display: none;
+        line-height: 1.6;
+        border: 1px solid #334155;
+        animation: slideIn 0.3s ease-out;
+      }
+      .feedback.show {
+        display: block;
+      }
+
+      .btn-next {
+        margin-top: 20px;
+        width: 100%;
+        padding: 16px;
+        border-radius: 10px;
+        border: none;
+        background: var(--secondary);
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        display: none;
+      }
+      .btn-next:hover {
+        background: #2563eb;
+        transform: translateY(-2px);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <div class="header">
+        <h1 style="margin: 0; font-size: 1.5rem">EMT Assessment Mastery</h1>
+        <span id="q-count" style="color: var(--text-dim)">Question 1/200</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-val" id="stat-score">0</span
+          ><span class="stat-label">Correct</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-val" id="stat-accuracy">0%</span
+          ><span class="stat-label">Accuracy</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-val" id="stat-streak">0</span
+          ><span class="stat-label">Best Streak</span>
+        </div>
+      </div>
+
+      <div class="progress-container"><div id="progress-bar"></div></div>
+
+      <div class="quiz-card" id="quiz-content">
+        <div id="category" class="category-pill">LOADING...</div>
+        <div id="scenario" class="scenario">Please wait...</div>
+        <div id="question" class="question">
+          Preparing the 200 question bank.
+        </div>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback"></div>
+        <button id="btn-next" class="btn-next" onclick="handleNext()">
+          Next Question
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        // --- SCENE SIZE-UP ---
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Utility pole snapped, wires on car.",
+          q: "Safest perimeter?",
+          opts: [
+            "50 feet",
+            "100 feet",
+            "One full span beyond intact pole",
+            "Directly under",
+          ],
+          ans: 2,
+          why: "Wires whip/conduct; one span ensures safety.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Diamond placard 1993.",
+          q: "Resource for ID?",
+          opts: ["SDS", "ERG", "PCR", "HIPAA"],
+          ans: 1,
+          why: "ERG identifies hazards via UN numbers.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Shouting and glass breaking inside.",
+          q: "Immediate action?",
+          opts: ["Enter", "Retreat/Call backup", "Look in window", "Wait"],
+          ans: 1,
+          why: "Personal safety is priority.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "40mph hit, starred windshield.",
+          q: "High suspicion for?",
+          opts: ["Flu", "Head/Spinal injuries", "Ankle sprain", "Dehydration"],
+          ans: 1,
+          why: "Indicates significant kinetic energy.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Multiple victims, strange smell.",
+          q: "Action?",
+          opts: ["Triage", "Hold breath", "Retreat/Request HazMat", "Call out"],
+          ans: 2,
+          why: "Multiple victims + smell = toxic scene.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Approach car at 2 AM.",
+          q: "Safe approach?",
+          opts: ["Run to door", "Stand behind B-pillar", "High beams", "Shout"],
+          ans: 1,
+          why: "Protects EMT from sudden occupant violence.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Billowing smoke from 2nd floor.",
+          q: "Parking?",
+          opts: ["In front", "100 feet away", "Downwind", "In driveway"],
+          ans: 1,
+          why: "Avoid heat/debris.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Adult fall distance.",
+          q: "Significant MOI?",
+          opts: ["5ft", "10ft", "Over 20ft", "Level"],
+          ans: 2,
+          why: "20ft is 3x height for adults.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Rear-ended collision.",
+          q: "Common injury?",
+          opts: ["Whiplash", "Ankle fracture", "Eardrum rupture", "Back cut"],
+          ans: 0,
+          why: "Extension/flexion of neck.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Child fell 12 feet.",
+          q: "Significant MOI?",
+          opts: ["No", "Yes", "Only head hit", "Only bone break"],
+          ans: 1,
+          why: "Over 10ft is significant for kids.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Rollover collision.",
+          q: "Highest risk?",
+          opts: ["Ejection", "Glass cuts", "Bruising", "Motion sickness"],
+          ans: 0,
+          why: "Ejection is common and often fatal.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Gunshot wound.",
+          q: "Trauma type?",
+          opts: ["Blunt", "Penetrating", "Thermal", "Blast"],
+          ans: 1,
+          why: "Projectile breaks the skin.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Near explosion.",
+          q: "Primary blast injury?",
+          opts: ["Debris hit", "Pressure wave damage", "Thrown", "Inhalation"],
+          ans: 1,
+          why: "Pressure wave affects air-filled organs.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "5 patients, 1 ambulance.",
+          q: "Requirement?",
+          opts: ["Morgue", "More ambulances", "News", "Mayor"],
+          ans: 1,
+          why: "Match resources to patient count.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Orange liquid leaking.",
+          q: "ID method?",
+          opts: ["Touch", "Smell", "Binoculars from distance", "Taste"],
+          ans: 2,
+          why: "Distance is safety.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Bumper-height car-pedestrian hit.",
+          q: "Common injury?",
+          opts: [
+            "Leg/Pelvis fractures",
+            "Scalp cut",
+            "Wrist sprain",
+            "Shoulder",
+          ],
+          ans: 0,
+          why: "Bumper height matches lower body.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Rotten egg smell.",
+          q: "Suspected gas?",
+          opts: ["Oxygen", "Hydrogen Sulfide", "Nitrogen", "Helium"],
+          ans: 1,
+          why: "H2S has a distinct sulfur smell.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Aggressive dog at patient side.",
+          q: "Action?",
+          opts: ["Pet dog", "Secure animal first", "Ignore", "Spray"],
+          ans: 1,
+          why: "Safety first.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Bar fight in progress.",
+          q: "Action?",
+          opts: ["Break it up", "Stage safe distance", "Hide", "Triage"],
+          ans: 1,
+          why: "Wait for police to clear.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Stabbed in leg.",
+          q: "Important MOI factor?",
+          opts: ["Knife color", "Blade path/length", "Age", "Time"],
+          ans: 1,
+          why: "Determines internal damage.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Starred windshield glass.",
+          q: "Body part impact?",
+          opts: ["Feet", "Hands", "Head", "Elbow"],
+          ans: 2,
+          why: "Head strike indicator.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Trapped in car.",
+          q: "Term?",
+          opts: ["Extraction", "Extrication", "Expiration", "Excavation"],
+          ans: 1,
+          why: "Removing from entanglement.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Soot around windows.",
+          q: "Suspicion?",
+          opts: ["Food poison", "Carbon Monoxide/Inhalation", "Flu", "Allergy"],
+          ans: 1,
+          why: "Sign of combustion.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Baseball to chest.",
+          q: "Trauma type?",
+          opts: ["Blunt", "Penetrating", "Open", "Thermal"],
+          ans: 0,
+          why: "Impact without breaking skin.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Confined space entry.",
+          q: "Risk?",
+          opts: ["Claustrophobia", "Toxins/Low Oxygen", "Dark", "Boredom"],
+          ans: 1,
+          why: "Atmospheric hazards.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Line on metal fence.",
+          q: "Fence status?",
+          opts: ["Safe", "Likely energized", "Safe if painted", "Safe if dry"],
+          ans: 1,
+          why: "Metal is conductive.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Highway at night.",
+          q: "Apparel?",
+          opts: ["Uniform", "Safety Vest", "Dark jacket", "Rain coat"],
+          ans: 1,
+          why: "Required for road safety.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "High-speed crash, seatbelt on.",
+          q: "Internal injury?",
+          opts: [
+            "No",
+            "Yes (Compression)",
+            "Only if belt broke",
+            "Only if old",
+          ],
+          ans: 1,
+          why: "Organs continue moving forward.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Ejected from car.",
+          q: "Survival chance?",
+          opts: ["Increase", "Decrease significantly", "No change", "Fine"],
+          ans: 1,
+          why: "Ejection is highly fatal.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Bystanders pointing at shed.",
+          q: "Cue?",
+          opts: ["Hello", "Location of problem", "Anger", "Photo"],
+          ans: 1,
+          why: "Non-verbal scene cues.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Gasoline smell at crash.",
+          q: "Risk?",
+          opts: ["None", "Fire/Explosion", "Hot only", "Noon only"],
+          ans: 1,
+          why: "Ignition hazard.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "T-boned in intersection.",
+          q: "Collision type?",
+          opts: ["Frontal", "Lateral", "Rear", "Rollover"],
+          ans: 1,
+          why: "Side impact.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "High-crime area, person down.",
+          q: "Approach?",
+          opts: ["Lights/Sirens", "Quietly", "Wait for police", "Run in"],
+          ans: 2,
+          why: "Security must be established.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Up-and-over damage.",
+          q: "Check for?",
+          opts: ["Head/Neck", "Knees", "Elbows", "Feet"],
+          ans: 0,
+          why: "Head hits glass.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Down-and-under damage.",
+          q: "Check for?",
+          opts: ["Knees/Hips", "Head", "Shoulders", "Back"],
+          ans: 0,
+          why: "Lower body hits dashboard.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "White powder on patient.",
+          q: "Action?",
+          opts: [
+            "Brush off outside",
+            "Wash immediately",
+            "Transport",
+            "Blow off",
+          ],
+          ans: 0,
+          why: "Brush dry chemicals before flushing.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Hissing sound at crash.",
+          q: "Suspicion?",
+          opts: ["Snake", "Leaking gas/tire", "Patient", "Radio"],
+          ans: 1,
+          why: "Pressure vessel leak.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Ladder fall to feet.",
+          q: "Axial loading risk?",
+          opts: ["Spine compression", "Wrist sprain", "Scalp cut", "Ear"],
+          ans: 0,
+          why: "Energy travels up skeleton.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Airbag deployment.",
+          q: "Cause?",
+          opts: ["Burns/Abrasions", "Bone growth", "Vision", "Cold"],
+          ans: 0,
+          why: "Friction/chemical burns common.",
+        },
+        {
+          cat: "SCENE SIZE-UP",
+          scen: "Loud scene noise.",
+          q: "Impact?",
+          opts: ["Faster", "Interferes with care", "Helps focus", "None"],
+          ans: 1,
+          why: "Communication barrier.",
+        },
+
+        // --- PRIMARY ASSESSMENT ---
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Face down, blood, gurgling.",
+          q: "Order?",
+          opts: ["ABC", "CAB (Bleed first)", "Vitals", "History"],
+          ans: 1,
+          why: "Life-threatening hemorrhage is priority #1.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Gasping, 2-word sentences.",
+          q: "Breathing?",
+          opts: ["Adequate", "Inadequate", "Normal", "Fast"],
+          ans: 1,
+          why: "Distress means inadequate.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Snoring respirations.",
+          q: "Meaning?",
+          opts: ["Fluid", "Tongue obstruction", "Asthma", "Heart"],
+          ans: 1,
+          why: "Snoring is an airway block.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Gurgling sounds.",
+          q: "Action?",
+          opts: ["Oxygen", "Suction", "Tilt", "BVM"],
+          ans: 1,
+          why: "Suction removes fluid.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "AVPU - 'A' stands for?",
+          opts: ["Airway", "Alert", "Apples", "Action"],
+          ans: 1,
+          why: "Eyes open, tracking you.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "AVPU - 'V' response.",
+          q: "How?",
+          opts: ["Vomiting", "To Voice", "Very sick", "Ventilating"],
+          ans: 1,
+          why: "Responds to sound.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "AVPU - 'P' response.",
+          q: "How?",
+          opts: ["Talked", "Woke to touch", "Moved to pinch", "Still"],
+          ans: 2,
+          why: "Painful stimulus response.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "AVPU - 'U' patient.",
+          q: "Next?",
+          opts: ["CAB check", "Call name", "Drink", "Wait"],
+          ans: 0,
+          why: "Immediate life threat check.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Paradoxical motion.",
+          q: "Meaning?",
+          opts: [
+            "Flail chest",
+            "Good breathing",
+            "Heart attack",
+            "Indigestion",
+          ],
+          ans: 0,
+          why: "Broken ribs moving opposite.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Sucking chest wound.",
+          q: "Care?",
+          opts: ["Band-aid", "Occlusive dressing (3-sides)", "Open", "Stitch"],
+          ans: 1,
+          why: "Prevents tension pneumo.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "General Impression.",
+          q: "What is it?",
+          opts: ["Full exam", "Vitals", "First look/gut feeling", "Chart"],
+          ans: 2,
+          why: "Quick look at severity.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Thready pulse.",
+          q: "Meaning?",
+          opts: ["Strong", "Weak/Fast", "Slow", "Absent"],
+          ans: 1,
+          why: "Typical of shock.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Cap refill 4s in child.",
+          q: "Normal?",
+          opts: ["Yes", "No (< 2s)", "If hot", "If sleeping"],
+          ans: 1,
+          why: "Slow refill = poor perfusion.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Cyanotic skin.",
+          q: "Treatment?",
+          opts: ["Bandage", "Oxygen", "Splint", "Water"],
+          ans: 1,
+          why: "Blue = Low Oxygen.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Retractions seen.",
+          q: "Meaning?",
+          opts: ["Effort to breathe", "Distention", "Expansion", "Normal"],
+          ans: 0,
+          why: "Using accessory muscles.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Carotid pulse but no radial.",
+          q: "Shock?",
+          opts: ["High BP", "Low BP (Shock)", "Normal", "Death"],
+          ans: 1,
+          why: "Body shunts blood to core.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Unstable trauma patient.",
+          q: "Reassess?",
+          opts: ["15m", "5m", "30m", "Never"],
+          ans: 1,
+          why: "Critical frequency.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Unresponsive adult pulse check?",
+          opts: ["Radial", "Carotid", "Brachial", "Pedal"],
+          ans: 1,
+          why: "Carotid is central.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Unresponsive infant pulse check?",
+          opts: ["Radial", "Carotid", "Brachial", "Femoral"],
+          ans: 2,
+          why: "Brachial is easiest on infants.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Agonal gasps.",
+          q: "Action?",
+          opts: ["Nasal cannula", "BVM Ventilations", "Nothing", "Cough"],
+          ans: 1,
+          why: "Treat as respiratory arrest.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Open neck wound.",
+          q: "Risk?",
+          opts: ["Air embolism", "Sore throat", "Cough", "Cold"],
+          ans: 0,
+          why: "Can suck air into veins.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Orientation check.",
+          q: "Assessing?",
+          opts: ["Strength", "LOC/Mental Status", "BP", "Vision"],
+          ans: 1,
+          why: "Brain function test.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Alert but confused.",
+          q: "Action?",
+          opts: [
+            "Normal",
+            "Check baseline with family",
+            "Always confusion",
+            "Never",
+          ],
+          ans: 1,
+          why: "Know the patient's 'normal'.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "JVD definition.",
+          opts: ["Joint vein", "Jugular Vein Distention", "Dizzy", "Jaw vein"],
+          ans: 1,
+          why: "Sign of heart/lung pressure.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "How to check JVD?",
+          opts: ["Standing", "Flat", "45-degree angle", "Prone"],
+          ans: 2,
+          why: "Only abnormal if seen at 45 deg.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "See-saw breathing in infant.",
+          q: "Meaning?",
+          opts: ["Normal", "Distress", "Happy", "Hungry"],
+          ans: 1,
+          why: "Opposing chest/abdo movement.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Pulse but no breathing.",
+          q: "Term?",
+          opts: ["Cardiac arrest", "Respiratory arrest", "Shock", "Faint"],
+          ans: 1,
+          why: "Heart beating, lungs stopped.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Bounding pulse.",
+          q: "Meaning?",
+          opts: ["Weak", "Forceful/Strong", "Slow", "Missing"],
+          ans: 1,
+          why: "Vigorous beat.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Golden Period.",
+          q: "Definition?",
+          opts: ["10 min", "Injury to surgery time", "Morning", "Retire"],
+          ans: 1,
+          why: "Total time for survival.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Platinum 10.",
+          q: "Definition?",
+          opts: ["10s", "Max scene time (critical)", "Rest", "Bandages"],
+          ans: 1,
+          why: "Get critical patients moving fast.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Flushed skin.",
+          q: "Color?",
+          opts: ["Blue", "Red", "Pale", "Yellow"],
+          ans: 1,
+          why: "Vasodilation (Red).",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Diaphoretic.",
+          q: "Definition?",
+          opts: ["Dry", "Sweaty", "Cold", "Hot"],
+          ans: 1,
+          why: "Excessive sweating.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Alone, witnessed arrest.",
+          q: "First?",
+          opts: ["Call AED/Help", "Breaths", "Wait", "Vitals"],
+          ans: 0,
+          why: "Get the machine/help first.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "SAMPLE - 'P' stands for?",
+          opts: ["Pain", "Past Pertinent Medical History", "Pills", "Pulse"],
+          ans: 1,
+          why: "Key medical history.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Tripoding.",
+          q: "Meaning?",
+          opts: ["Stomach", "Respiratory Distress", "Tired", "Broken leg"],
+          ans: 1,
+          why: "Hands on knees to breathe better.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Fruity breath.",
+          q: "Suspicion?",
+          opts: ["Apple", "DKA (Diabetes)", "Overdose", "Stroke"],
+          ans: 1,
+          why: "Ketones smell like fruit.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Tracheal deviation.",
+          q: "Sign of?",
+          opts: ["Throat", "Tension Pneumo", "Asthma", "Flu"],
+          ans: 1,
+          why: "Late sign of air pressure.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Subcutaneous emphysema.",
+          q: "Feel?",
+          opts: ["Water", "Crackling/Rice Krispies", "Stone", "Wood"],
+          ans: 1,
+          why: "Air under skin.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Nasal flaring.",
+          q: "Common in?",
+          opts: ["Adults", "Pediatrics", "Seniors", "None"],
+          ans: 1,
+          why: "Pediatric distress sign.",
+        },
+        {
+          cat: "PRIMARY ASSESSMENT",
+          scen: "Primary Assessment Goal.",
+          opts: [
+            "Full history",
+            "ID life threats",
+            "Clean ambulance",
+            "Report",
+          ],
+          ans: 1,
+          why: "ABC management.",
+        },
+
+        // --- VITAL SIGNS ---
+        {
+          cat: "VITAL SIGNS",
+          scen: "BP 120/80.",
+          q: "Adult status?",
+          opts: ["High", "Low", "Normal", "Critical"],
+          ans: 2,
+          why: "Standard normal.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pulse 40.",
+          q: "Term?",
+          opts: ["Tachy", "Brady", "Sinus", "Rapid"],
+          ans: 1,
+          why: "Slow heart rate.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Resp Rate 30.",
+          q: "Adult status?",
+          opts: ["Normal", "Tachypnea", "Slow", "Adequate"],
+          ans: 1,
+          why: "Adult normal is 12-20.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pinpoint pupils.",
+          q: "Suspicion?",
+          opts: ["Head injury", "Narcotics", "Bright light", "All"],
+          ans: 3,
+          why: "All are possible causes.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Unequal pupils.",
+          q: "Term?",
+          opts: ["Anisocoria", "Isocoria", "Miosis", "Mydriasis"],
+          ans: 0,
+          why: "Unequal pupil size.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "SpO2 85%.",
+          q: "Status?",
+          opts: ["Normal", "Severe Hypoxia", "Good", "Needs coffee"],
+          ans: 1,
+          why: "Below 90 is critical.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Cuff too small.",
+          q: "Result?",
+          opts: ["False low", "False high", "Accurate", "None"],
+          ans: 1,
+          why: "Requires more pressure to occlude.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Radial pulse location.",
+          opts: ["Neck", "Wrist", "Ankle", "Armpit"],
+          ans: 1,
+          why: "Thumb side of wrist.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Dorsalis pedis location.",
+          opts: ["Foot", "Wrist", "Neck", "Groin"],
+          ans: 0,
+          why: "Top of foot.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Jaundiced.",
+          q: "Color?",
+          opts: ["Red", "Yellow", "Blue", "Black"],
+          ans: 1,
+          why: "Liver failure sign.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pulse Ox measures?",
+          opts: ["CO2", "Hb saturation", "Sugar", "Pulse only"],
+          ans: 1,
+          why: "Oxygen on hemoglobin.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "False SpO2 cause?",
+          opts: ["Nail polish", "Cold", "CO", "All"],
+          ans: 3,
+          why: "Multiple interference factors.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Systolic.",
+          q: "Meaning?",
+          opts: ["Relax", "Contract", "Volume", "Pulse"],
+          ans: 1,
+          why: "Pressure when heart beats.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Diastolic.",
+          q: "Meaning?",
+          opts: ["Relax", "Contract", "Pulse", "Weight"],
+          ans: 0,
+          why: "Pressure between beats.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Newborn pulse.",
+          opts: ["60-100", "120-160", "40-60", "20-40"],
+          ans: 1,
+          why: "Babies are fast.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Newborn resps.",
+          opts: ["10-20", "30-60", "12-20", "5-10"],
+          ans: 1,
+          why: "Infants breathe fast.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Auscultation.",
+          q: "Means?",
+          opts: ["Touch", "Listen", "AED", "Thermometer"],
+          ans: 1,
+          why: "Listening for sounds.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Ashen skin.",
+          q: "Color?",
+          opts: ["Red", "Blue", "Gray", "Yellow"],
+          ans: 2,
+          why: "Pale/Grey.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Normal Glucose.",
+          opts: ["20-40", "70-120", "200-300", "500"],
+          ans: 1,
+          why: "Standard range.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pulse Pressure.",
+          q: "Formula?",
+          opts: ["Sys + Dia", "Sys - Dia", "Pulse", "Time"],
+          ans: 1,
+          why: "Difference between top and bottom.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Dilated pupils.",
+          q: "Size?",
+          opts: ["Tiny", "Wide", "One small", "Squint"],
+          ans: 1,
+          why: "Wide open.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Capnography.",
+          q: "Measures?",
+          opts: ["O2", "ETCO2", "Bandage", "Heart"],
+          ans: 1,
+          why: "Exhaled CO2.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Normal ETCO2.",
+          opts: ["0-10", "35-45", "90-100", "120"],
+          ans: 1,
+          why: "Standard mmHg.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Cold and Clammy.",
+          q: "Status?",
+          opts: ["Health", "Shock", "Fever", "Sunburn"],
+          ans: 1,
+          why: "Hypoperfusion sign.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Brachial location.",
+          opts: ["Arm", "Wrist", "Neck", "Ankle"],
+          ans: 0,
+          why: "Upper arm between muscles.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "PERRL - 'R' stands for?",
+          opts: ["Red", "Reactive", "Rapid", "Regular"],
+          ans: 1,
+          why: "Reacts to light.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Hypertension.",
+          q: "Meaning?",
+          opts: ["Low BP", "High BP", "Tachy", "Anemia"],
+          ans: 1,
+          why: "Hyper = High.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Hypotension.",
+          q: "Meaning?",
+          opts: ["Low BP", "High BP", "Brady", "Apnea"],
+          ans: 0,
+          why: "Hypo = Low.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Does pain raise HR?",
+          opts: ["Yes", "No", "Babies", "Night"],
+          ans: 0,
+          why: "Sympathetic response.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pulse duration check?",
+          opts: ["5s", "30s x2", "60s if irreg", "B/C"],
+          ans: 3,
+          why: "Standard practice.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Orthostatic vitals.",
+          q: "Method?",
+          opts: ["Stand", "Sit then Stand", "Car", "Bone"],
+          ans: 1,
+          why: "Check BP/Pulse change.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pulse 110.",
+          q: "Adult tachy?",
+          opts: ["Yes", "No", "Old", "Crying"],
+          ans: 0,
+          why: "Over 100.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Irregular pulse.",
+          q: "Meaning?",
+          opts: ["Fast", "No rhythm", "Missing", "Weak"],
+          ans: 1,
+          why: "Uneven beats.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Tidal Volume.",
+          q: "Meaning?",
+          opts: ["Blood", "Air per breath", "Heart", "Brain"],
+          ans: 1,
+          why: "Depth of breathing.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Mottled skin.",
+          q: "Look?",
+          opts: ["Solid red", "Solid blue", "Blotchy/Marbled", "Shiny"],
+          ans: 2,
+          why: "Sign of severe hypoperfusion.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "SpO2 vs CO.",
+          q: "Can distinguish?",
+          opts: ["Yes", "No", "Sometimes", "Winter"],
+          ans: 1,
+          why: "Standard monitors are blinded to CO.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Carotid location.",
+          opts: ["Wrist", "Groin", "Neck", "Ankle"],
+          ans: 2,
+          why: "In the neck.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Femoral location.",
+          opts: ["Groin", "Wrist", "Neck", "Ankle"],
+          ans: 0,
+          why: "Leg/Hip crease.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Pulse 180 (Adult).",
+          q: "Critical?",
+          opts: ["No", "Yes", "Maybe", "Normal"],
+          ans: 1,
+          why: "Extremely fast.",
+        },
+        {
+          cat: "VITAL SIGNS",
+          scen: "Palpated BP.",
+          q: "Means?",
+          opts: ["No BP", "Feel only", "Movies", "Space"],
+          ans: 1,
+          why: "Systolic felt without sound.",
+        },
+
+        // --- SECONDARY ASSESSMENT ---
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "OPQRST use.",
+          opts: ["Exam", "History of Pain", "Vitals", "Codes"],
+          ans: 1,
+          why: "Assess symptoms/complaints.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "OPQRST - 'S'.",
+          opts: ["Severity", "Signs", "Symptoms", "Stable"],
+          ans: 0,
+          why: "1-10 pain scale.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "OPQRST - 'P'.",
+          opts: ["Pulse", "Provocation", "Pressure", "Past"],
+          ans: 1,
+          why: "What makes it better/worse?",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "SAMPLE - 'L'.",
+          opts: ["Listen", "Last Oral Intake", "Legs", "LOC"],
+          ans: 1,
+          why: "Last meal/drink.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Significant MOI trauma.",
+          q: "Exam type?",
+          opts: ["Focused", "Rapid Trauma (Head-to-toe)", "Vitals", "None"],
+          ans: 1,
+          why: "Need to find hidden injuries.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "DCAP-BTLS - 'C'.",
+          opts: ["Cut", "Contusion", "Crepitus", "Cold"],
+          ans: 1,
+          why: "Bruising.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "DCAP-BTLS - 'L'.",
+          opts: ["Long", "Legs", "Laceration", "Listen"],
+          ans: 2,
+          why: "Cuts/tears.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "DCAP-BTLS - 'S'.",
+          opts: ["Sore", "Swelling", "Stability", "Size"],
+          ans: 1,
+          why: "Edema/fluid.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Tenderness definition.",
+          opts: ["Soft", "Pain on touch", "Bruise", "Warm"],
+          ans: 1,
+          why: "Response to palpation.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Distention definition.",
+          opts: ["Small", "Stretched out/Bulging", "Thin", "Broken"],
+          ans: 1,
+          why: "Abdominal swelling.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Priapism sign.",
+          opts: ["Fever", "Spinal Cord Injury", "Toe", "Eye"],
+          ans: 1,
+          why: "Painful erection from nerve damage.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Battle's Signs.",
+          opts: ["Eye bruises", "Behind ear bruises", "Chest", "Throat"],
+          ans: 1,
+          why: "Basilar skull fracture sign.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Raccoon Eyes.",
+          opts: ["Vision", "Around eye bruises", "Tired", "Allergy"],
+          ans: 1,
+          why: "Head trauma sign.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Medical ID check.",
+          opts: ["Wrist/Neck", "Ankle", "Back", "Pocket"],
+          ans: 0,
+          why: "Standard locations.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Rebound tenderness.",
+          q: "Pain when?",
+          opts: ["Push", "Let go", "Walk", "None"],
+          ans: 1,
+          why: "Peritoneal irritation.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "No MOI medical patient.",
+          q: "Exam?",
+          opts: ["Rapid", "Focused", "Full", "None"],
+          ans: 1,
+          why: "Focus on area of complaint.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Rales/Crackles.",
+          q: "Indicates?",
+          opts: ["Asthma", "Fluid in lungs", "Collapse", "Choke"],
+          ans: 1,
+          why: "Wet lung sounds.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Wheezing.",
+          q: "Indicates?",
+          opts: ["Tight airways", "Water", "Missing", "Rib"],
+          ans: 0,
+          why: "High whistling.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Chief Complaint.",
+          opts: ["Diagnosis", "Why they called", "Insurance", "Weather"],
+          ans: 1,
+          why: "Primary reason for EMS.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "SAMPLE - 'A'.",
+          opts: ["Age", "Allergies", "Action", "Airway"],
+          ans: 1,
+          why: "Reaction to drugs/food.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "SAMPLE - 'M'.",
+          opts: ["Male", "Medications", "Move", "Memory"],
+          ans: 1,
+          why: "What they are taking.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "SAMPLE - 'E'.",
+          opts: ["Eyes", "Events leading up", "End", "Exit"],
+          ans: 1,
+          why: "Chronology of call.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Intentional Crepitus check?",
+          opts: ["Yes", "No", "Leg only", "Kids"],
+          ans: 1,
+          why: "Don't cause more injury.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Paradoxical motion.",
+          opts: ["Heart", "Opposite chest move", "Walk", "Fast"],
+          ans: 1,
+          why: "Flail chest.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Spleen location.",
+          opts: ["RLQ", "LUQ", "RUQ", "LLQ"],
+          ans: 1,
+          why: "Left Upper.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Appendix location.",
+          opts: ["RLQ", "LUQ", "RUQ", "LLQ"],
+          ans: 0,
+          why: "Right Lower.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Liver location.",
+          opts: ["RLQ", "LUQ", "RUQ", "LLQ"],
+          ans: 2,
+          why: "Right Upper.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Detailed physical exam.",
+          q: "When?",
+          opts: ["Scene", "Ambulance (en route)", "Doctor only", "Vitals"],
+          ans: 1,
+          why: "Done if time permits.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Pupils in light.",
+          q: "Action?",
+          opts: ["Dilate", "Constrict", "Same", "Red"],
+          ans: 1,
+          why: "Get smaller.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "PMS check.",
+          opts: ["Pulse, Motor, Sensory", "Status", "Skin", "None"],
+          ans: 0,
+          why: "Checking extremities.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Cannot move legs.",
+          q: "Suspect?",
+          opts: ["Muscle", "Spinal Injury", "Tired", "Toe"],
+          ans: 1,
+          why: "Paralysis indicator.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Tingling/Numbness.",
+          q: "Term?",
+          opts: ["Paresthesia", "Anesthesia", "Apnea", "Tachy"],
+          ans: 0,
+          why: "Abnormal sensation.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Ascites.",
+          q: "Definition?",
+          opts: ["Abdo fluid", "Eye", "Ear", "Head"],
+          ans: 0,
+          why: "Abdominal swelling.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Medication patch found.",
+          q: "Action?",
+          opts: ["Rip off", "Leave/Document", "Taste", "Add one"],
+          ans: 1,
+          why: "Leave unless safety risk.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Stridor.",
+          q: "Location?",
+          opts: ["Lower", "Upper Airway", "Nose", "Throat"],
+          ans: 1,
+          why: "Partial block high up.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Unstable pelvis palpation?",
+          opts: ["Push hard", "Stop palpating/Bind", "Pain only", "Old"],
+          ans: 1,
+          why: "Can cause massive bleed.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Golden Hour survival window.",
+          q: "Applies to?",
+          opts: ["Dinner", "Critical Trauma", "Movie", "None"],
+          ans: 1,
+          why: "Time from injury.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "Silent MI.",
+          q: "Common in?",
+          opts: ["Diabetics/Elderly", "Hospitals", "Kids", "None"],
+          ans: 0,
+          why: "Heart attack without pain.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "OPQRST - 'T'.",
+          opts: ["Temp", "Time", "Tension", "Treatment"],
+          ans: 1,
+          why: "When it started.",
+        },
+        {
+          cat: "SECONDARY ASSESSMENT",
+          scen: "OPQRST - 'Q'.",
+          opts: ["Quick", "Quality (How it feels)", "Quiet", "Questions"],
+          ans: 1,
+          why: "Sharp, dull, etc.",
+        },
+
+        // --- REASSESSMENT & COMMUNICATION ---
+        {
+          cat: "REASSESSMENT",
+          scen: "Stable patient freq?",
+          opts: ["5m", "15m", "30m", "1h"],
+          ans: 1,
+          why: "15 minutes.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "Unstable patient freq?",
+          opts: ["5m", "15m", "30m", "Never"],
+          ans: 0,
+          why: "5 minutes.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "What to re-check?",
+          opts: ["Primary", "Vitals", "Interventions", "All"],
+          ans: 3,
+          why: "Full re-eval.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "Gave oxygen.",
+          q: "Check?",
+          opts: ["Tank", "Patient feel", "Mask fit", "All"],
+          ans: 3,
+          why: "Ensure efficacy.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "BP dropping.",
+          q: "Action?",
+          opts: ["Ignore", "Repeat Primary", "Wait", "Stop"],
+          ans: 1,
+          why: "Declining status check.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Repeater definition.",
+          opts: ["Talker", "Signal Booster", "Bandage", "Siren"],
+          ans: 1,
+          why: "Extends radio range.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Report opening.",
+          opts: ["ID", "Diagnosis", "Age/Sex/Complaint", "Closing"],
+          ans: 2,
+          why: "Standard intro.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "HIPAA Radio rule.",
+          opts: ["No name", "No age", "No vitals", "No hosp"],
+          ans: 0,
+          why: "Don't use patient names.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Mic technique.",
+          opts: ["Shout", "Whisper", "2-3 inches away", "Touch"],
+          ans: 2,
+          why: "Clear signal.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Medical order given.",
+          q: "Response?",
+          opts: ["Do it", "Repeat word-for-word", "Okay", "Why"],
+          ans: 1,
+          why: "Echo method for safety.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "PCR definition.",
+          opts: ["Prehospital Care Report", "Record", "Both", "None"],
+          ans: 2,
+          why: "Standard terms.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Not written = ...",
+          q: "Law?",
+          opts: ["Done", "Not done", "Fine", "Secret"],
+          ans: 1,
+          why: "Standard legal phrase.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Professionalism in PCR.",
+          opts: ["Slang", "Medical terms", "Funny", "Text"],
+          ans: 1,
+          why: "Legal document.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Refusal form.",
+          q: "For?",
+          opts: ["Departure", "Declining care", "Bill", "Map"],
+          ans: 1,
+          why: "Legal protection.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Competency.",
+          q: "Meaning?",
+          opts: ["Money", "Understand risks/A&O", "Child", "Asleep"],
+          ans: 1,
+          why: "Alert/Oriented requirement.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Objective finding.",
+          opts: ["Sad", "BP 120/80", "Lying", "Mean"],
+          ans: 1,
+          why: "Fact-based/Measurable.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Subjective finding.",
+          opts: ["Temp", "Pain description", "Time", "BP"],
+          ans: 1,
+          why: "Patient-reported.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Opinions in PCR.",
+          opts: ["Yes", "No (Facts/Quotes only)", "Maybe", "Sure"],
+          ans: 1,
+          why: "Stay objective.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Mouth-to-Ear report.",
+          q: "What is it?",
+          opts: ["Quiet talk", "Handoff to nurse", "Whisper", "Radio"],
+          ans: 1,
+          why: "Verbal handoff.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Interpersonal communication.",
+          opts: ["Radio", "Patient/Family talk", "Book", "None"],
+          ans: 1,
+          why: "Face-to-face.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Talk to child.",
+          opts: ["Tower", "Eye level", "Shout", "Parents only"],
+          ans: 1,
+          why: "Build trust.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Patient is deaf.",
+          opts: ["Shout", "Pen/Paper", "Ignore", "Give up"],
+          ans: 1,
+          why: "Visual communication.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Language barrier.",
+          opts: ["Shout", "Translator", "Nothing", "Guess"],
+          ans: 1,
+          why: "Accuracy needs interpretation.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Visually impaired.",
+          opts: ["Don't tell", "Explain every move", "Shout", "Hair guide"],
+          ans: 1,
+          why: "Avoid startle.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Minimum Data Set.",
+          opts: ["Small PCR", "National requirement", "Name", "Date"],
+          ans: 1,
+          why: "Standardized data.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Triage.",
+          q: "Meaning?",
+          opts: ["Sorting", "Medicine", "Hospital", "Bike"],
+          ans: 0,
+          why: "Prioritizing victims.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Feedback loop.",
+          opts: ["Noise", "Confirmation of message", "Secret", "None"],
+          ans: 1,
+          why: "Ensure understanding.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Mobile radio.",
+          opts: ["Handheld", "Vehicle-mounted", "Cell", "Laptop"],
+          ans: 1,
+          why: "Ambulance radio.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Portable radio.",
+          opts: ["Base", "Handheld on belt", "Car", "TV"],
+          ans: 1,
+          why: "Walkie-talkie style.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "PCR owner.",
+          opts: ["Patient", "Agency", "Hospital", "Driver"],
+          ans: 1,
+          why: "Medical record custodian.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "HIPAA definition.",
+          opts: ["Animal", "Privacy Law", "Tool", "None"],
+          ans: 1,
+          why: "Privacy protection.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Sharing patient info.",
+          opts: ["Yes", "No (Violation)", "Funny", "No name"],
+          ans: 1,
+          why: "Keep data secure.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Non-verbal communication.",
+          opts: ["Talk", "Body Language", "Write", "Radio"],
+          ans: 1,
+          why: "Visual cues.",
+        },
+        {
+          cat: "COMMUNICATION",
+          scen: "Talk to elderly.",
+          opts: ["Assume deaf", "Respect/Title", "Honey", "Shout"],
+          ans: 1,
+          why: "Professionalism.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "Vital change found.",
+          q: "First?",
+          opts: ["Call hosp", "Redo Primary", "Write", "Stop"],
+          ans: 1,
+          why: "Check for threats.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "Patient feels better.",
+          q: "Stop?",
+          opts: ["Yes", "No (Continue freq)", "Kids", "None"],
+          ans: 1,
+          why: "Condition flux.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "Monitoring = Care?",
+          opts: ["No", "Yes", "Trauma only", "Adults only"],
+          ans: 1,
+          why: "Critical care part.",
+        },
+        {
+          cat: "REASSESSMENT",
+          scen: "Trending vitals.",
+          opts: ["Social", "Patterns over time", "Fashion", "None"],
+          ans: 1,
+          why: "Track improvement/decline.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Continuity of Care.",
+          opts: ["Fast drive", "Handoff of info", "Long shift", "None"],
+          ans: 1,
+          why: "Smooth transitions.",
+        },
+        {
+          cat: "DOCUMENTATION",
+          scen: "Omission.",
+          q: "Meaning?",
+          opts: ["Add", "Leaving info out", "Lying", "None"],
+          ans: 1,
+          why: "Common report error.",
+        },
+      ];
+
+      let currentQIdx = 0;
+      let score = 0;
+      let attempted = 0;
+      let streak = 0;
+      let maxStreak = 0;
+      let shuffledQuestions = [];
+
+      // Fisher-Yates Shuffle Algorithm
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function initQuiz() {
+        shuffledQuestions = [...questions];
+        shuffleArray(shuffledQuestions);
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = shuffledQuestions[currentQIdx];
+        document.getElementById("q-count").innerText = `Question ${
+          currentQIdx + 1
+        }/${shuffledQuestions.length}`;
+        document.getElementById("category").innerText = q.cat;
+        document.getElementById("scenario").innerText = q.scen;
+        document.getElementById("question").innerText = q.q;
+        document.getElementById("feedback").classList.remove("show");
+        document.getElementById("btn-next").style.display = "none";
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        q.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option";
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(i);
+          optionsDiv.appendChild(btn);
+        });
+
+        document.getElementById("progress-bar").style.width = `${
+          ((currentQIdx + 1) / shuffledQuestions.length) * 100
+        }%`;
+      }
+
+      function checkAnswer(choice) {
+        const q = shuffledQuestions[currentQIdx];
+        const options = document.querySelectorAll(".option");
+        if (options[0].disabled) return;
+
+        attempted++;
+        options.forEach((btn) => (btn.disabled = true));
+
+        if (choice === q.ans) {
+          options[choice].classList.add("correct");
+          score++;
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+          showFeedback(true, q.why);
+        } else {
+          options[choice].classList.add("wrong");
+          options[q.ans].classList.add("correct");
+          streak = 0;
+          showFeedback(false, q.why);
+        }
+
+        updateStats();
+        document.getElementById("btn-next").style.display = "block";
+      }
+
+      function showFeedback(correct, text) {
+        const fb = document.getElementById("feedback");
+        fb.innerHTML = `<strong>${
+          correct ? "✓ Correct Answer" : "✗ Incorrect"
+        }</strong><p>${text}</p>`;
+        fb.style.borderColor = correct ? "var(--success)" : "var(--danger)";
+        fb.classList.add("show");
+      }
+
+      function updateStats() {
+        document.getElementById("stat-score").innerText = score;
+        document.getElementById("stat-accuracy").innerText =
+          Math.round((score / attempted) * 100) + "%";
+        document.getElementById("stat-streak").innerText = maxStreak;
+      }
+
+      function handleNext() {
+        if (currentQIdx < shuffledQuestions.length - 1) {
+          currentQIdx++;
+          loadQuestion();
+        } else {
+          const finalScore = Math.round(
+            (score / shuffledQuestions.length) * 100
+          );
+          document.getElementById("quiz-content").innerHTML = `
+                <div style="text-align:center; padding: 40px 0;">
+                    <h2 style="font-size: 2rem; margin-bottom: 10px;">Exam Completed!</h2>
+                    <p style="color: var(--text-dim); font-size: 1.2rem;">You scored ${score} out of ${
+            shuffledQuestions.length
+          } questions.</p>
+                    <div style="font-size: 4rem; font-weight: 800; color: ${
+                      finalScore >= 70 ? "var(--success)" : "var(--danger)"
+                    }; margin: 20px 0;">
+                        ${finalScore}%
+                    </div>
+                    <button class="btn-next" style="display:block; width: 200px; margin: 0 auto;" onclick="location.reload()">Restart Exam</button>
+                </div>
+            `;
+        }
+      }
+
+      window.onload = initQuiz;
+    </script>
+  </body>
+</html>
